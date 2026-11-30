@@ -7,15 +7,18 @@ import com.unilink.api.exception.custom.ResourceNotFoundException;
 import com.unilink.api.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.UUID;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class TeacherPublicService {
@@ -24,17 +27,20 @@ public class TeacherPublicService {
     private final PersonalProfileRepository personalProfileRepository;
     private final ProfilePhotoRepository profilePhotoRepository;
     private final UserRepository userRepository;
+    private final TeacherRatingRepository teacherRatingRepository;
 
     public TeacherPublicService(
             TeacherProfileRepository teacherProfileRepository,
             PersonalProfileRepository personalProfileRepository,
             ProfilePhotoRepository profilePhotoRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            TeacherRatingRepository teacherRatingRepository
     ) {
         this.teacherProfileRepository = teacherProfileRepository;
         this.personalProfileRepository = personalProfileRepository;
         this.profilePhotoRepository = profilePhotoRepository;
         this.userRepository = userRepository;
+        this.teacherRatingRepository = teacherRatingRepository;
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +54,6 @@ public class TeacherPublicService {
         return toPublicPage(teachers);
     }
 
-
     @Transactional(readOnly = true)
     public Page<TeacherPublicResponse> searchPublicTeachers(
             String subject,
@@ -58,6 +63,7 @@ public class TeacherPublicService {
             TeachingMode mode,
             BigDecimal minRate,
             BigDecimal maxRate,
+            BigDecimal minRating,
             Pageable pageable
     ) {
 
@@ -80,6 +86,16 @@ public class TeacherPublicService {
             );
         }
 
+        if (minRating != null
+                && (minRating.compareTo(BigDecimal.ONE) < 0
+                || minRating.compareTo(BigDecimal.valueOf(5)) > 0)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A avaliação mínima deve estar entre 1 e 5."
+            );
+        }
+
         Page<TeacherProfile> teachers =
                 teacherProfileRepository.searchPublicTeachers(
                         UserStatus.ACTIVE,
@@ -91,12 +107,12 @@ public class TeacherPublicService {
                         mode,
                         minRate,
                         maxRate,
+                        minRating,
                         pageable
                 );
 
         return toPublicPage(teachers);
     }
-
 
     @Transactional(
             readOnly = true,
@@ -105,6 +121,7 @@ public class TeacherPublicService {
     public TeacherPublicDetailResponse getPublicTeacher(
             UUID teacherId
     ) {
+
         TeacherProfile teacher = teacherProfileRepository
                 .findById(teacherId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -154,6 +171,14 @@ public class TeacherPublicService {
                 )
                 .toList();
 
+        Map<UUID, TeacherRatingRepository.RatingAggregate>
+                ratingAggregates = loadRatingAggregates(
+                List.of(teacherId)
+        );
+
+        TeacherRatingRepository.RatingAggregate ratingAggregate =
+                ratingAggregates.get(teacherId);
+
         return new TeacherPublicDetailResponse(
                 teacher.getId(),
                 personal.getFullName(),
@@ -164,10 +189,11 @@ public class TeacherPublicService {
                 teacher.getCity(),
                 teacher.getHourlyRate(),
                 subjects,
-                getPhotoUrl(teacherId)
+                getPhotoUrl(teacherId),
+                calculateAverageRating(ratingAggregate),
+                getTotalRatings(ratingAggregate)
         );
     }
-
 
     @Transactional(readOnly = true)
     public Page<TeacherPublicResponse> mapPublicTeacherPage(
@@ -176,14 +202,17 @@ public class TeacherPublicService {
         return toPublicPage(teachers);
     }
 
-
     private Page<TeacherPublicResponse> toPublicPage(
             Page<TeacherProfile> teachers
     ) {
 
         if (teachers.isEmpty()) {
             return teachers.map(
-                    teacher -> toPublicResponse(teacher, Set.of())
+                    teacher -> toPublicResponse(
+                            teacher,
+                            Set.of(),
+                            null
+                    )
             );
         }
 
@@ -206,18 +235,24 @@ public class TeacherPublicService {
                 )
         );
 
+        Map<UUID, TeacherRatingRepository.RatingAggregate>
+                ratingAggregates = loadRatingAggregates(
+                teacherIds
+        );
+
         return teachers.map(
                 teacher -> toPublicResponse(
                         teacher,
-                        teacherIdsWithPhotos
+                        teacherIdsWithPhotos,
+                        ratingAggregates.get(teacher.getId())
                 )
         );
     }
 
-
     private TeacherPublicResponse toPublicResponse(
             TeacherProfile teacher,
-            Set<UUID> teacherIdsWithPhotos
+            Set<UUID> teacherIdsWithPhotos,
+            TeacherRatingRepository.RatingAggregate ratingAggregate
     ) {
 
         PersonalProfile personal = getPersonalProfile(
@@ -247,12 +282,78 @@ public class TeacherPublicService {
                 teacher.getCity(),
                 teacher.getHourlyRate(),
                 teachingModes,
-                photoUrl
+                photoUrl,
+                calculateAverageRating(ratingAggregate),
+                getTotalRatings(ratingAggregate)
         );
     }
 
+    private Map<UUID, TeacherRatingRepository.RatingAggregate>
+    loadRatingAggregates(
+            List<UUID> teacherIds
+    ) {
 
-    private PersonalProfile getPersonalProfile(UUID teacherId) {
+        if (teacherIds.isEmpty()) {
+            return Map.of();
+        }
+
+        List<TeacherRatingRepository.RatingAggregate> aggregates =
+                teacherRatingRepository.findRatingAggregatesByTeacherIds(
+                        teacherIds
+                );
+
+        Map<UUID, TeacherRatingRepository.RatingAggregate> result =
+                new HashMap<>();
+
+        for (TeacherRatingRepository.RatingAggregate aggregate
+                : aggregates) {
+
+            result.put(
+                    aggregate.getTeacherId(),
+                    aggregate
+            );
+        }
+
+        return result;
+    }
+
+    private BigDecimal calculateAverageRating(
+            TeacherRatingRepository.RatingAggregate aggregate
+    ) {
+
+        if (aggregate == null
+                || aggregate.getTotalRatings() == 0) {
+            return null;
+        }
+
+        BigDecimal sumRatings = aggregate.getSumRatings();
+
+        if (sumRatings == null) {
+            return null;
+        }
+
+        return sumRatings.divide(
+                BigDecimal.valueOf(aggregate.getTotalRatings()),
+                2,
+                RoundingMode.HALF_UP
+        );
+    }
+
+    private long getTotalRatings(
+            TeacherRatingRepository.RatingAggregate aggregate
+    ) {
+
+        if (aggregate == null) {
+            return 0L;
+        }
+
+        return aggregate.getTotalRatings();
+    }
+
+    private PersonalProfile getPersonalProfile(
+            UUID teacherId
+    ) {
+
         return personalProfileRepository.findById(teacherId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Professor não encontrado."
@@ -268,7 +369,6 @@ public class TeacherPublicService {
         return "/api/v1/teachers/" + teacherId + "/photo";
     }
 
-
     private String normalizeFilter(String value) {
 
         if (value == null) {
@@ -279,5 +379,4 @@ public class TeacherPublicService {
 
         return normalized.isEmpty() ? null : normalized;
     }
-
 }

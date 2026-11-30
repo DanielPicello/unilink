@@ -1,4 +1,3 @@
-
 package com.unilink.api.controller.teacher;
 
 import com.unilink.api.dto.teacher.response.TeacherPublicResponse;
@@ -8,11 +7,11 @@ import com.unilink.api.entity.TeachingMode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.data.web.PagedModel;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -29,19 +28,18 @@ public class TeacherPublicController {
         this.teacherPublicService = teacherPublicService;
     }
 
-
     @GetMapping
     public ResponseEntity<PagedModel<TeacherPublicResponse>> listTeachers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size,
-
             @RequestParam(required = false) String subject,
             @RequestParam(required = false) String university,
             @RequestParam(required = false) String course,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) TeachingMode mode,
             @RequestParam(required = false) BigDecimal minRate,
-            @RequestParam(required = false) BigDecimal maxRate
+            @RequestParam(required = false) BigDecimal maxRate,
+            @RequestParam(required = false) BigDecimal minRating
     ) {
 
         if (page < 0 || size < 1 || size > 50) {
@@ -66,12 +64,14 @@ public class TeacherPublicController {
                         mode,
                         minRate,
                         maxRate,
+                        minRating,
                         pageable
                 );
 
-        return ResponseEntity.ok(new PagedModel<>(teachers));
+        return ResponseEntity.ok(
+                new PagedModel<>(teachers)
+        );
     }
-
 
     @GetMapping("/{teacherId}")
     public ResponseEntity<TeacherPublicDetailResponse> getTeacher(
@@ -79,7 +79,9 @@ public class TeacherPublicController {
     ) {
 
         TeacherPublicDetailResponse teacher =
-                teacherPublicService.getPublicTeacher(teacherId);
+                teacherPublicService.getPublicTeacher(
+                        teacherId
+                );
 
         return ResponseEntity.ok(teacher);
     }

@@ -14,6 +14,8 @@ public record TeacherPublicResponse(
         String city,
         BigDecimal hourlyRate,
         List<TeachingMode> teachingModes,
-        String photoUrl
+        String photoUrl,
+        BigDecimal averageRating,
+        long totalRatings
 ) {
 }

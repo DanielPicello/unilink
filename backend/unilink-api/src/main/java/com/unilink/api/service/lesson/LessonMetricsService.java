@@ -1,15 +1,16 @@
 package com.unilink.api.service.lesson;
 
-import com.unilink.api.entity.User;
-import com.unilink.api.entity.UserStatus;
-import com.unilink.api.entity.Role;
-import com.unilink.api.repository.UserRepository;
 import com.unilink.api.dto.lesson.response.StudentLessonMetricsResponse;
 import com.unilink.api.dto.lesson.response.TeacherLessonMetricsResponse;
 import com.unilink.api.entity.LessonStatus;
+import com.unilink.api.entity.Role;
+import com.unilink.api.entity.User;
+import com.unilink.api.entity.UserStatus;
 import com.unilink.api.repository.LessonRepository;
 import com.unilink.api.repository.StudentProfileRepository;
 import com.unilink.api.repository.TeacherProfileRepository;
+import com.unilink.api.repository.TeacherRatingRepository;
+import com.unilink.api.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,17 +41,20 @@ public class LessonMetricsService {
     private final LessonRepository lessonRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final TeacherProfileRepository teacherProfileRepository;
+    private final TeacherRatingRepository teacherRatingRepository;
     private final UserRepository userRepository;
 
     public LessonMetricsService(
             LessonRepository lessonRepository,
             StudentProfileRepository studentProfileRepository,
             TeacherProfileRepository teacherProfileRepository,
+            TeacherRatingRepository teacherRatingRepository,
             UserRepository userRepository
     ) {
         this.lessonRepository = lessonRepository;
         this.studentProfileRepository = studentProfileRepository;
         this.teacherProfileRepository = teacherProfileRepository;
+        this.teacherRatingRepository = teacherRatingRepository;
         this.userRepository = userRepository;
     }
 
@@ -132,6 +136,7 @@ public class LessonMetricsService {
     public TeacherLessonMetricsResponse getTeacherMetrics(
             UUID teacherId
     ) {
+
         requireActiveRole(teacherId, Role.TEACHER);
 
         Instant now = Instant.now();
@@ -200,7 +205,28 @@ public class LessonMetricsService {
                             );
         }
 
+        long totalRatings =
+                teacherRatingRepository.countByLesson_Teacher_Id(
+                        teacherId
+                );
+
         BigDecimal averageRating = null;
+
+        if (totalRatings > 0) {
+
+            BigDecimal sumRatings =
+                    teacherRatingRepository.sumRatingsByTeacherId(
+                            teacherId
+                    );
+
+            if (sumRatings != null) {
+                averageRating = sumRatings.divide(
+                        BigDecimal.valueOf(totalRatings),
+                        2,
+                        RoundingMode.HALF_UP
+                );
+            }
+        }
 
         return new TeacherLessonMetricsResponse(
                 lessonsThisMonth,
