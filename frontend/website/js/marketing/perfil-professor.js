@@ -3,10 +3,16 @@ const detailMissing = document.getElementById("detailMissing");
 const detailCard = document.getElementById("detailCard");
 const detailSubjectSelect = document.getElementById("detailSubjectSelect");
 const detailSubjectDetail = document.getElementById("detailSubjectDetail");
-const detailHours = document.getElementById("detailHours");
+const detailModeSelect = document.getElementById("detailModeSelect");
+const detailDate = document.getElementById("detailDate");
+const detailTime = document.getElementById("detailTime");
+const detailDuration = document.getElementById("detailDuration");
+const detailBookingFeedback = document.getElementById("detailBookingFeedback");
+const detailBookingSubmit = document.getElementById("detailBookingSubmit");
+const detailBookingForm = document.getElementById("detailBookingForm");
+const detailBookingGuest = document.getElementById("detailBookingGuest");
+const detailBookingSelf = document.getElementById("detailBookingSelf");
 
-const HOURS_MIN = 1;
-const HOURS_MAX = 20;
 const TEACHER_ID_KEY = "unilinkTeacherId";
 const SLUG_PAGE_SIZE = 50;
 
@@ -20,12 +26,6 @@ function formatMoney(value) {
 function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value ?? "";
-}
-
-function normalizeHours(value) {
-    const number = Math.round(Number(value));
-    if (!Number.isFinite(number)) return HOURS_MIN;
-    return Math.min(HOURS_MAX, Math.max(HOURS_MIN, number));
 }
 
 function showMissing(title, text) {
@@ -93,24 +93,30 @@ function renderModes(teacher) {
     });
 }
 
+function selectedSubject() {
+    return (currentTeacher?.subjects ?? []).find(
+        (subject) => subject.id === detailSubjectSelect.value
+    ) ?? null;
+}
+
 function renderSubjectSelect(teacher) {
     detailSubjectSelect.textContent = "";
 
-    (teacher.subjects ?? []).forEach((subject, index) => {
+    (teacher.subjects ?? []).forEach((subject) => {
         const option = document.createElement("option");
-        option.value = String(index);
+        option.value = subject.id;
         option.textContent = subject.subject ?? "";
         detailSubjectSelect.appendChild(option);
     });
 
     renderSelectedSubject();
+    renderModeSelect();
 }
 
 function renderSelectedSubject() {
     detailSubjectDetail.textContent = "";
 
-    const index = Number(detailSubjectSelect.value || 0);
-    const subject = currentTeacher?.subjects?.[index];
+    const subject = selectedSubject();
     if (!subject) return;
 
     const name = document.createElement("strong");
@@ -124,30 +130,160 @@ function renderSelectedSubject() {
     (subject.teachingModes ?? []).forEach((mode) => {
         const badge = document.createElement("span");
         badge.className = mode === "IN_PERSON" ? "presencial" : "online";
-        badge.textContent = mode === "IN_PERSON" ? "Presencial" : "Online";
+        badge.textContent = formatLessonMode(mode);
         badges.appendChild(badge);
     });
 
     detailSubjectDetail.appendChild(badges);
 }
 
+function renderModeSelect() {
+    detailModeSelect.textContent = "";
+
+    const subject = selectedSubject();
+    (subject?.teachingModes ?? []).forEach((mode) => {
+        const option = document.createElement("option");
+        option.value = mode;
+        option.textContent = formatLessonMode(mode);
+        detailModeSelect.appendChild(option);
+    });
+}
+
+function suggestTime() {
+    const parts = lessonLocalParts(new Date(Date.now() + 3 * 60 * 60 * 1000));
+    const hour = String(Number(parts.hour)).padStart(2, "0");
+    const minute = Number(parts.minute) < 30 ? "00" : "30";
+    return `${hour}:${minute}`;
+}
+
+function renderSelects() {
+    const minDate = lessonMinDate();
+    detailDate.min = minDate;
+    detailDate.value = minDate;
+
+    detailTime.textContent = "";
+    lessonTimeOptions().forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        detailTime.appendChild(option);
+    });
+    detailTime.value = suggestTime();
+
+    detailDuration.textContent = "";
+    LESSON_DURATION_OPTIONS.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = String(value);
+        option.textContent = formatLessonDuration(value);
+        detailDuration.appendChild(option);
+    });
+    detailDuration.value = "60";
+}
+
 function renderCalculation() {
-    const hours = normalizeHours(detailHours.value);
+    const duration = Number(detailDuration.value || 60);
     const rate = Number(currentTeacher?.hourlyRate ?? 0);
 
     setText("detailHourRate", formatMoney(rate));
-    setText("detailHoursLabel", `${hours}h`);
-    setText("detailTotal", formatMoney(rate * hours));
+    setText("detailHoursLabel", formatLessonDuration(duration));
+    setText("detailTotal", formatMoney((rate * duration) / 60));
 }
 
-detailSubjectSelect.addEventListener("change", renderSelectedSubject);
+function setBookingState(state) {
+    [detailBookingForm, detailBookingGuest, detailBookingSelf].forEach((element) => {
+        if (element) element.hidden = true;
+    });
 
-detailHours.addEventListener("input", renderCalculation);
+    if (state === "form" && detailBookingForm) detailBookingForm.hidden = false;
+    if (state === "guest" && detailBookingGuest) detailBookingGuest.hidden = false;
+    if (state === "self" && detailBookingSelf) detailBookingSelf.hidden = false;
+}
 
-detailHours.addEventListener("change", () => {
-    detailHours.value = normalizeHours(detailHours.value);
-    renderCalculation();
+function showBookingFeedback(message) {
+    detailBookingFeedback.textContent = message ?? "";
+    detailBookingFeedback.hidden = !message;
+}
+
+async function initBooking(teacher) {
+    if (!(teacher.subjects ?? []).length) {
+        setText("detailGuestText", "Este professor ainda não possui matérias disponíveis para agendamento.");
+        setBookingState("guest");
+        return;
+    }
+
+    const user = await getOptionalUser().catch(() => null);
+
+    if (user?.id === teacher.teacherId) {
+        setBookingState("self");
+        return;
+    }
+
+    if (!user || !["STUDENT", "STUDENT_TEACHER"].includes(user.role)) {
+        setText("detailGuestText", "Faça login como aluno para solicitar aula.");
+        setBookingState("guest");
+        return;
+    }
+
+    setBookingState("form");
+}
+
+async function submitBooking() {
+    showBookingFeedback("");
+
+    const subject = selectedSubject();
+    const mode = detailModeSelect.value;
+    const startsAt = localDateTimeToInstant(detailDate.value, detailTime.value);
+    const durationMinutes = Number(detailDuration.value);
+
+    if (!subject) {
+        showBookingFeedback("Selecione uma matéria.");
+        return;
+    }
+
+    if (!subject.teachingModes?.includes(mode)) {
+        showBookingFeedback("Modalidade indisponível para esta matéria.");
+        return;
+    }
+
+    const invalid = validateLessonSlot(startsAt, durationMinutes);
+    if (invalid) {
+        showBookingFeedback(invalid);
+        return;
+    }
+
+    detailBookingSubmit.disabled = true;
+    detailBookingSubmit.textContent = "Enviando...";
+
+    try {
+        const created = await requestLesson({
+            teacherId: currentTeacher.teacherId,
+            teacherSubjectId: subject.id,
+            teachingMode: mode,
+            startsAt,
+            durationMinutes,
+        });
+
+        location.href = `painel-aulas.html?nova=${encodeURIComponent(created?.id ?? "")}`;
+    } catch (error) {
+        showBookingFeedback(apiErrorMessage(error));
+        detailBookingSubmit.disabled = false;
+        detailBookingSubmit.innerHTML = `<i class='bx bx-calendar-check' aria-hidden="true"></i> Solicitar aula`;
+    }
+}
+
+detailSubjectSelect.addEventListener("change", () => {
+    renderSelectedSubject();
+    renderModeSelect();
 });
+
+[detailDate, detailTime, detailDuration].forEach((element) => {
+    element.addEventListener("change", () => {
+        renderCalculation();
+        showBookingFeedback("");
+    });
+});
+
+detailBookingSubmit.addEventListener("click", submitBooking);
 
 async function initFavoriteButton(teacherId) {
     const host = document.getElementById("detailFavoriteHost");
@@ -208,7 +344,7 @@ async function initTeacherDetail() {
         sessionStorage.setItem(TEACHER_ID_KEY, teacher.teacherId);
         currentTeacher = teacher;
 
-        await initFavoriteButton(teacher.teacherId);    
+        await initFavoriteButton(teacher.teacherId);
 
         detailLoading.hidden = true;
         detailCard.hidden = false;
@@ -228,7 +364,9 @@ async function initTeacherDetail() {
 
         renderModes(teacher);
         renderSubjectSelect(teacher);
+        renderSelects();
         renderCalculation();
+        await initBooking(teacher);
     } catch (error) {
         console.error("Falha ao carregar o professor:", error);
 
@@ -242,4 +380,19 @@ async function initTeacherDetail() {
     }
 }
 
+function renderDemoChip() {
+    if (typeof DEMO_ENABLED === "undefined" || !DEMO_ENABLED) return;
+
+    const host = document.querySelector(".nav-buttons");
+    if (!host || document.getElementById("demoModeChip")) return;
+
+    const chip = document.createElement("span");
+    chip.id = "demoModeChip";
+    chip.className = "demo-chip";
+    chip.title = "Modo demo: conclusão liberada antes do término; demais regras mantidas.";
+    chip.innerHTML = "<i class='bx bx-bulb' aria-hidden='true'></i> Modo demo";
+    host.prepend(chip);
+}
+
+renderDemoChip();
 initTeacherDetail();

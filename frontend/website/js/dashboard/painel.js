@@ -6,8 +6,8 @@ const panelConfig = {
                 label: "Estudos",
                 items: [
                     { icon: "bx-grid-alt", text: "Visão geral", href: "painel-aluno.html" },
-                    { icon: "bx-book-open", text: "Minhas aulas", href: "#" },
-                    { icon: "bx-calendar", text: "Agenda", href: "#" },
+                    { icon: "bx-book-open", text: "Minhas aulas", href: "painel-aulas.html" },
+                    { icon: "bx-calendar", text: "Agenda", href: "painel-agenda.html" },
                     { icon: "bx-check-square", text: "Tarefas", href: "#" },
                     { icon: "bx-folder", text: "Materiais", href: "#" }
                 ]
@@ -35,9 +35,9 @@ const panelConfig = {
                 label: "Ensino",
                 items: [
                     { icon: "bx-grid-alt", text: "Visão geral", href: "painel-professor.html" },
-                    { icon: "bx-calendar", text: "Agenda", href: "#" },
-                    { icon: "bx-book-open", text: "Minhas aulas", href: "#" },
-                    { icon: "bx-group", text: "Meus alunos", href: "#" },
+                    { icon: "bx-calendar", text: "Agenda", href: "painel-agenda-professor.html" },
+                    { icon: "bx-book-open", text: "Minhas aulas", href: "painel-aulas-professor.html" },
+                    { icon: "bx-group", text: "Meus alunos", href: "painel-alunos.html" },
                     { icon: "bx-folder", text: "Materiais", href: "#" }
                 ]
             },
@@ -125,7 +125,24 @@ function renderPanelSidebar() {
     `).join("");
 }
 
-document.addEventListener("DOMContentLoaded", renderPanelSidebar);
+function renderDemoChip() {
+    if (typeof DEMO_ENABLED === "undefined" || !DEMO_ENABLED) return;
+
+    const host = document.querySelector(".panel-topbar-actions");
+    if (!host || document.getElementById("demoModeChip")) return;
+
+    const chip = document.createElement("span");
+    chip.id = "demoModeChip";
+    chip.className = "demo-chip";
+    chip.title = "Modo demo: conclusão liberada antes do término; demais regras mantidas.";
+    chip.innerHTML = "<i class='bx bx-bulb' aria-hidden='true'></i> Modo demo";
+    host.prepend(chip);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    renderPanelSidebar();
+    renderDemoChip();
+});
 
 const panelSidebar = document.getElementById("panelSidebar");
 const sidebarToggle = document.getElementById("sidebarToggle");

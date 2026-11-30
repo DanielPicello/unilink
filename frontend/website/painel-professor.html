@@ -71,10 +71,6 @@
                         <h1>Bem-vindo, Prof. Lucas</h1>
                         <p>Gerencie sua rotina de aulas e amplie sua renda.</p>
                     </div>
-                    <button class="panel-hero-btn">
-                        <i class='bx bx-plus'></i>
-                        Nova disponibilidade
-                    </button>
                 </div>
                 <div class="panel-tabs">
                     <a href="painel-aluno.html" class="panel-tab">
@@ -123,161 +119,125 @@
                         <i class='bx bx-calendar'></i>
                     </div>
                     <span class="panel-stat-label">Aulas este mês</span>
-                    <strong class="panel-stat-value">18</strong>
-                    <span class="panel-stat-delta panel-delta-up">+22%</span>
+                    <strong class="panel-stat-value" id="metricasAulasMes">—</strong>
+                    <span class="panel-stat-delta" id="metricasAulasDelta">Carregando...</span>
                 </div>
                 <div class="panel-stat-card">
                     <div class="panel-stat-icon panel-icon-green">
                         <i class='bx bx-wallet'></i>
                     </div>
                     <span class="panel-stat-label">Ganhos</span>
-                    <strong class="panel-stat-value">R$ 3.240</strong>
-                    <span class="panel-stat-delta panel-delta-up">+18%</span>
+                    <strong class="panel-stat-value">—</strong>
                 </div>
                 <div class="panel-stat-card">
                     <div class="panel-stat-icon panel-icon-orange">
                         <i class='bx bx-group'></i>
                     </div>
                     <span class="panel-stat-label">Alunos ativos</span>
-                    <strong class="panel-stat-value">12</strong>
-                    <span class="panel-stat-delta panel-delta-up">+2 novos</span>
+                    <strong class="panel-stat-value" id="alunosStat">—</strong>
+                    <span class="panel-stat-delta" id="alunosDelta">Carregando...</span>
                 </div>
                 <div class="panel-stat-card">
                     <div class="panel-stat-icon panel-icon-blue">
                         <i class='bx bx-star'></i>
                     </div>
                     <span class="panel-stat-label">Avaliação</span>
-                    <strong class="panel-stat-value">4.9</strong>
-                    <span class="panel-stat-delta">248 reviews</span>
+                    <strong class="panel-stat-value">—</strong>
                 </div>
             </section>
             <section class="panel-grid-2">
                 <div class="panel-card">
                     <div class="panel-card-header">
                         <h2>Próximas aulas</h2>
-                        <a href="#" class="panel-link">Ver agenda completa</a>
+                        <a href="painel-aulas-professor.html" class="panel-link">Ver minhas aulas</a>
                     </div>
-                    <div class="panel-lesson-list">
-                        <div class="panel-lesson">
-                            <img src="img/professores/teacher-1.jpg" alt="Ana Carolina" class="panel-avatar-img">
-                            <div class="panel-lesson-info">
-                                <h4>Ana Carolina</h4>
-                                <span>Cálculo I · Hoje, 19:00</span>
-                            </div>
-                            <span class="panel-lesson-price">R$ 80</span>
-                            <span class="panel-badge panel-badge-online">
-                                <i class='bx bx-video'></i>
-                                Online
-                            </span>
-                        </div>
-                        <div class="panel-lesson">
-                            <img src="img/professores/teacher-2.jpg" alt="Rafael Mota" class="panel-avatar-img">
-                            <div class="panel-lesson-info">
-                                <h4>Rafael Mota</h4>
-                                <span>Programação Web · Amanhã, 15:00</span>
-                            </div>
-                            <span class="panel-lesson-price">R$ 90</span>
-                            <span class="panel-badge panel-badge-online">
-                                <i class='bx bx-video'></i>
-                                Online
-                            </span>
-                        </div>
-                        <div class="panel-lesson">
-                            <img src="img/professores/teacher-3.jpg" alt="Beatriz Lima" class="panel-avatar-img">
-                            <div class="panel-lesson-info">
-                                <h4>Beatriz Lima</h4>
-                                <span>Física II · Sex, 10:00</span>
-                            </div>
-                            <span class="panel-lesson-price">R$ 120</span>
-                            <span class="panel-badge panel-badge-presencial">
-                                <i class='bx bx-map'></i>
-                                Presencial
-                            </span>
-                        </div>
-                    </div>
+                    <div class="panel-lesson-list" id="proximasAulas"></div>
                 </div>
                 <div class="panel-card">
-                    <div class="panel-card-header">
-                        <h2>Agenda</h2>
+                    <div class="fav-state" id="agendaLoading">
+                        <i class='bx bx-loader-alt bx-spin'></i>
+                        <strong>Carregando agenda...</strong>
                     </div>
-                    <div class="panel-calendar">
-                        <span class="panel-calendar-month">Agosto de 2026</span>
 
-                        <div class="panel-calendar-grid panel-calendar-weekdays">
-                            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                    <div class="fav-state" id="agendaError" hidden>
+                        <i class='bx bx-error-circle'></i>
+                        <strong>Não foi possível carregar a agenda</strong>
+                        <span>Verifique se a API está rodando em localhost:8080.</span>
+                    </div>
+
+                    <div class="fav-state" id="agendaForbidden" hidden>
+                        <i class='bx bx-lock'></i>
+                        <strong>Área indisponível</strong>
+                        <span>Este painel exige um perfil de professor ativo.</span>
+                    </div>
+
+                    <div class="fav-state" id="agendaLogin" hidden>
+                        <i class='bx bx-log-in'></i>
+                        <strong>Entre na sua conta</strong>
+                        <span>Faça login para ver sua agenda.</span>
+                        <a href="login.html" class="panel-btn-outline">Entrar</a>
+                    </div>
+
+                    <div class="panel-card" id="agendaCard" hidden>
+                        <div class="panel-card-header">
+                            <h2>Agenda</h2>
+                            <a href="painel-agenda-professor.html" class="panel-link">Ver agenda completa</a>
                         </div>
-                        <div class="panel-calendar-grid panel-calendar-days">
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-empty"></span>
-                            <span class="panel-day panel-day-today">1</span>
-                            <span class="panel-day panel-day-marked">2</span>
-                            <span class="panel-day">3</span>
-                            <span class="panel-day">4</span>
-                            <span class="panel-day panel-day-marked">5</span>
-                            <span class="panel-day">6</span>
-                            <span class="panel-day">7</span>
-                            <span class="panel-day panel-day-marked">8</span>
-                            <span class="panel-day">9</span>
-                            <span class="panel-day">10</span>
-                            <span class="panel-day">11</span>
-                            <span class="panel-day">12</span>
-                            <span class="panel-day">13</span>
-                            <span class="panel-day">14</span>
-                            <span class="panel-day">15</span>
-                            <span class="panel-day">16</span>
-                            <span class="panel-day">17</span>
-                            <span class="panel-day">18</span>
-                            <span class="panel-day">19</span>
-                            <span class="panel-day">20</span>
-                            <span class="panel-day">21</span>
-                            <span class="panel-day">22</span>
-                            <span class="panel-day">23</span>
-                            <span class="panel-day">24</span>
-                            <span class="panel-day">25</span>
-                            <span class="panel-day">26</span>
-                            <span class="panel-day">27</span>
-                            <span class="panel-day">28</span>
-                            <span class="panel-day">29</span>
-                            <span class="panel-day">30</span>
-                            <span class="panel-day">31</span>
-                        </div>
-                        <div class="panel-bars-wrap">
-                            <span class="panel-bars-title">Horas confirmadas na semana</span>
-                            <div class="panel-bars">
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:42%"></div>
-                                    <span>D</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:72%"></div>
-                                    <span>S</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:34%"></div>
-                                    <span>T</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:56%"></div>
-                                    <span>Q</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:88%"></div>
-                                    <span>Q</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:24%"></div>
-                                    <span>S</span>
-                                </div>
-                                <div class="panel-bar-col">
-                                    <div class="panel-bar" style="height:12%"></div>
-                                    <span>S</span>
+
+                        <div class="panel-calendar" id="panelCalendar">
+                            <div class="agenda-calendar-head">
+                                <button type="button" class="agenda-nav-btn" data-agenda-prev aria-label="Mês anterior">
+                                    <i class='bx bx-chevron-left'></i>
+                                </button>
+                                <strong class="agenda-month" id="agendaMonth"></strong>
+                                <button type="button" class="agenda-nav-btn" data-agenda-next aria-label="Próximo mês">
+                                    <i class='bx bx-chevron-right'></i>
+                                </button>
+                                <button type="button" class="agenda-today-btn" data-agenda-today>Hoje</button>
+                            </div>
+
+                            <div class="panel-calendar-grid panel-calendar-weekdays">
+                                <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                            </div>
+                            <div class="panel-calendar-grid panel-calendar-days" id="agendaDays"></div>
+                            <div class="panel-calendar-legend" id="agendaLegend"></div>
+
+                            <div class="panel-bars-wrap">
+                                <span class="panel-bars-title">Horas confirmadas nesta semana</span>
+                                <div class="panel-bars" id="panelBars">
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>D</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>S</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>T</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>Q</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>Q</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>S</span>
+                                    </div>
+                                    <div class="panel-bar-col">
+                                        <div class="panel-bar" style="height:0%"></div>
+                                        <span>S</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+                        <div id="agendaDayList" class="agenda-day-list"></div>
                     </div>
                 </div>
             </section>
@@ -401,7 +361,13 @@
     </div>
     <script src="js/api/client.js"></script>
     <script src="js/auth/session.js"></script>
+    <script src="js/lessons/lesson-utils.js"></script>
+    <script src="js/dashboard/metricas.js"></script>
     <script src="js/dashboard/painel.js"></script>
+    <script src="js/dashboard/list-utils.js"></script>
+    <script src="js/dashboard/aulas-professor.js"></script>
+    <script src="js/dashboard/agenda.js"></script>
+    <script src="js/dashboard/alunos.js"></script>
 </body>
 
 </html>

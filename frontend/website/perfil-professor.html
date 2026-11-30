@@ -120,16 +120,31 @@
                         </section>
 
                         <section class="detalhe-bloco detalhe-aula">
-                            <h2>Matérias e modalidades</h2>
+                            <h2>Agendar aula</h2>
 
-                            <label class="detalhe-label" for="detailSubjectSelect">Escolha uma matéria</label>
+                            <label class="detalhe-label" for="detailSubjectSelect">Matéria</label>
                             <select class="detalhe-select" id="detailSubjectSelect"></select>
 
                             <div class="detalhe-subject-detail" id="detailSubjectDetail" aria-live="polite"></div>
 
-                            <label class="detalhe-label" for="detailHours">Quantidade de horas</label>
-                            <input class="detalhe-hours" type="number" id="detailHours" min="1" max="20" step="1"
-                                value="1" inputmode="numeric">
+                            <div class="detalhe-form-grid">
+                                <div class="detalhe-field">
+                                    <label class="detalhe-label" for="detailModeSelect">Modalidade</label>
+                                    <select class="detalhe-select" id="detailModeSelect"></select>
+                                </div>
+                                <div class="detalhe-field">
+                                    <label class="detalhe-label" for="detailDate">Data</label>
+                                    <input class="detalhe-input" type="date" id="detailDate">
+                                </div>
+                                <div class="detalhe-field">
+                                    <label class="detalhe-label" for="detailTime">Horário</label>
+                                    <select class="detalhe-select" id="detailTime"></select>
+                                </div>
+                                <div class="detalhe-field">
+                                    <label class="detalhe-label" for="detailDuration">Duração</label>
+                                    <select class="detalhe-select" id="detailDuration"></select>
+                                </div>
+                            </div>
 
                             <div class="detalhe-calculo">
                                 <div class="detalhe-calculo-linha">
@@ -137,7 +152,7 @@
                                     <strong id="detailHourRate"></strong>
                                 </div>
                                 <div class="detalhe-calculo-linha">
-                                    <span>Horas</span>
+                                    <span>Duração</span>
                                     <strong id="detailHoursLabel"></strong>
                                 </div>
                                 <div class="detalhe-calculo-linha detalhe-total">
@@ -146,9 +161,23 @@
                                 </div>
                             </div>
 
-                            <p class="detalhe-observacao">
-                                Valor estimado. O agendamento ainda não está disponível.
+                            <p class="detalhe-feedback" id="detailBookingFeedback" role="alert" hidden></p>
+
+                            <div id="detailBookingForm" hidden>
+                                <button type="button" class="detalhe-submit-btn" id="detailBookingSubmit">
+                                    <i class='bx bx-calendar-check' aria-hidden="true"></i>
+                                    Solicitar aula
+                                </button>
+                            </div>
+
+                            <p class="detalhe-observacao" id="detailBookingGuest" hidden>
+                                <span id="detailGuestText">Faça login como aluno para solicitar aula.</span>
+                                <a href="login.html">Entrar na sua conta</a>
                             </p>
+                            <p class="detalhe-observacao" id="detailBookingSelf" hidden>
+                                Você não pode agendar uma aula com o seu próprio perfil.
+                            </p>
+
                             <a class="detalhe-voltar-btn detalhe-voltar-btn--final" href="professores.html">
                                 <i class='bx bx-left-arrow-alt' aria-hidden="true"></i>
                                 Voltar para a busca
@@ -216,6 +245,7 @@
     </footer>
     <script src="js/api/client.js"></script>
     <script src="js/auth/session.js"></script>
+    <script src="js/lessons/lesson-utils.js"></script>
     <script src="js/favorites/favorites.js"></script>
     <script src="js/auth/nav.js"></script>
     <script src="js/script.js"></script>

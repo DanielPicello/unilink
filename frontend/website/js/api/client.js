@@ -1,3 +1,4 @@
+const DEMO_ENABLED = true;
 const API_BASE = "http://localhost:8080/api/v1";
 
 class ApiError extends Error {
@@ -192,4 +193,130 @@ function removeFavoriteTeacher(teacherId) {
         `/students/me/favorites/${encodeURIComponent(teacherId)}`,
         { method: "DELETE" }
     );
+}
+
+function buildApiQuery(params = {}) {
+    const query = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== "") {
+            query.set(key, String(value));
+        }
+    });
+
+    const text = query.toString();
+    return text ? `?${text}` : "";
+}
+
+function requestLesson(payload) {
+    return apiRequest("/lessons", {
+        method: "POST",
+        body: payload,
+    });
+}
+
+function listStudentLessons({ status, page = 0, size = 10 } = {}) {
+    return apiRequest(
+        `/lessons/student${buildApiQuery({ status, page, size })}`
+    );
+}
+
+function listTeacherLessons({ status, page = 0, size = 10 } = {}) {
+    return apiRequest(
+        `/lessons/teacher${buildApiQuery({ status, page, size })}`
+    );
+}
+
+function getLesson(lessonId) {
+    return apiRequest(`/lessons/${encodeURIComponent(lessonId)}`);
+}
+
+function getLessonEvents(lessonId, { page = 0, size = 20 } = {}) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/events${buildApiQuery({ page, size })}`
+    );
+}
+
+function confirmLesson(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/confirm`,
+        { method: "POST" }
+    );
+}
+
+function rejectLesson(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/reject`,
+        { method: "POST" }
+    );
+}
+
+function cancelLesson(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/cancel`,
+        { method: "POST" }
+    );
+}
+
+function requestReschedule(lessonId, payload) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/reschedules`,
+        { method: "POST", body: payload }
+    );
+}
+
+function listReschedules(lessonId, { page = 0, size = 10 } = {}) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/reschedules${buildApiQuery({ page, size })}`
+    );
+}
+
+function acceptReschedule(requestId) {
+    return apiRequest(
+        `/lesson-reschedules/${encodeURIComponent(requestId)}/accept`,
+        { method: "POST" }
+    );
+}
+
+function rejectReschedule(requestId) {
+    return apiRequest(
+        `/lesson-reschedules/${encodeURIComponent(requestId)}/reject`,
+        { method: "POST" }
+    );
+}
+
+function cancelReschedule(requestId) {
+    return apiRequest(
+        `/lesson-reschedules/${encodeURIComponent(requestId)}/cancel`,
+        { method: "POST" }
+    );
+}
+
+function requestCompletion(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/completion/request`,
+        { method: "POST" }
+    );
+}
+
+function confirmCompletion(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/completion/confirm`,
+        { method: "POST" }
+    );
+}
+
+function disputeCompletion(lessonId) {
+    return apiRequest(
+        `/lessons/${encodeURIComponent(lessonId)}/completion/dispute`,
+        { method: "POST" }
+    );
+}
+
+function getStudentLessonMetrics() {
+    return apiRequest("/lessons/student/metrics");
+}
+
+function getTeacherLessonMetrics() {
+    return apiRequest("/lessons/teacher/metrics");
 }

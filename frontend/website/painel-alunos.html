@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus alunos | UniLink</title>
+    <link rel="icon" type="image/png" href="img/marca/favicon.png">
+    <link rel="stylesheet" href="css/dashboard/painel.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script>
+        document.documentElement.classList.add("panel-guard-pending");
+        setTimeout(function () {
+            document.documentElement.classList.remove("panel-guard-pending");
+        }, 3000);
+    </script>
+</head>
+
+<body class="panel-body">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <aside class="panel-sidebar" id="panelSidebar" data-panel="professor">
+        <div class="panel-logo-block">
+            <a href="index.html" class="panel-logo">
+                <div class="panel-logo-icon">
+                    <img src="img/marca/logo.png" alt="Logo">
+                </div>
+                <span class="panel-logo-text">Uni<span>Link</span></span>
+            </a>
+        </div>
+        <nav class="panel-nav" id="panelNav"></nav>
+        <div class="panel-sidebar-bottom">
+            <a href="configuracoes.html" class="panel-nav-link">
+                <i class='bx bx-cog'></i>
+                <span>Configurações</span>
+            </a>
+            <a href="faq.html" class="panel-nav-link">
+                <i class='bx bx-help-circle'></i>
+                <span>Ajuda</span>
+            </a>
+            <a href="index.html" class="panel-nav-link panel-logout">
+                <i class='bx bx-log-out'></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </aside>
+    <div class="panel-overlay" id="panelOverlay"></div>
+    <div class="panel-main">
+        <header class="panel-topbar">
+            <button class="panel-toggle-btn" id="sidebarToggle" aria-label="Abrir/fechar menu">
+                <i class='bx bx-dock-left'></i>
+            </button>
+            <div class="panel-search">
+                <i class='bx bx-search'></i>
+                <input type="text" placeholder="Buscar aulas, alunos, vagas...">
+            </div>
+            <div class="panel-topbar-actions">
+                <button class="panel-icon-btn" aria-label="Notificações">
+                    <i class='bx bx-bell'></i>
+                </button>
+                <div class="panel-avatar">PL</div>
+            </div>
+        </header>
+        <main id="conteudo" tabindex="-1" class="panel-content">
+            <section class="fav-page-head">
+                <span class="panel-chip">
+                    <i class='bx bx-group'></i>
+                    Conexões
+                </span>
+                <h1>Meus alunos</h1>
+                <p>Acompanhe os alunos que já tiveram aulas com você.</p>
+            </section>
+
+            <section class="fav-stats" id="alunosStats" aria-label="Resumo dos alunos"></section>
+
+            <div class="setup-alert" id="panelSetupAlert" role="status" hidden>
+                <span class="setup-alert-icon">
+                    <i class='bx bx-info-circle'></i>
+                </span>
+                <div class="setup-alert-copy">
+                    <strong>Seu perfil de professor está incompleto</strong>
+                    <p>Defina como você dá cada matéria, online ou presencial, para começar a dar aula.</p>
+                </div>
+                <a class="setup-alert-link" href="perfil.html#teacherSetup">
+                    Completar agora
+                    <i class='bx bx-right-arrow-alt'></i>
+                </a>
+            </div>
+            <div class="setup-alert setup-alert--soft" id="panelPublishAlert" role="status" hidden>
+                <span class="setup-alert-icon">
+                    <i class='bx bx-rocket'></i>
+                </span>
+                <div class="setup-alert-copy">
+                    <strong>Seu perfil está pronto, mas ainda não aparece na busca</strong>
+                    <p>Publique seu perfil para que alunos encontrem você na página de professores.</p>
+                </div>
+                <a class="setup-alert-link" href="perfil.html#teacherVisibility">
+                    Publicar agora
+                    <i class='bx bx-right-arrow-alt'></i>
+                </a>
+            </div>
+
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <h2>Alunos</h2>
+                    <a href="painel-aulas-professor.html" class="panel-link">Ver minhas aulas</a>
+                </div>
+
+                <div class="student-search-wrap">
+                    <i class='bx bx-search' aria-hidden="true"></i>
+                    <input type="search" class="student-search-input" id="alunosSearch"
+                        placeholder="Buscar aluno ou matéria" aria-label="Buscar aluno ou matéria">
+                </div>
+
+                <div class="lesson-filters" id="alunosFilters"></div>
+
+                <div class="fav-state" id="alunosLoading">
+                    <i class='bx bx-loader-alt bx-spin'></i>
+                    <strong>Carregando alunos...</strong>
+                </div>
+
+                <div class="fav-state" id="alunosEmpty" hidden>
+                    <i class='bx bx-group'></i>
+                    <strong>Nenhum aluno encontrado</strong>
+                    <span>Alunos aparecem aqui quando você recebe uma solicitação de aula.</span>
+                </div>
+
+                <div class="fav-state" id="alunosError" hidden>
+                    <i class='bx bx-error-circle'></i>
+                    <strong>Não foi possível carregar</strong>
+                    <span>Verifique se a API está rodando em localhost:8080.</span>
+                    <button type="button" class="panel-btn-outline" id="alunosRetry">Tentar novamente</button>
+                </div>
+
+                <div class="fav-state" id="alunosForbidden" hidden>
+                    <i class='bx bx-lock'></i>
+                    <strong>Área indisponível</strong>
+                    <span>Este painel exige um perfil de professor ativo.</span>
+                </div>
+
+                <div class="fav-state" id="alunosLogin" hidden>
+                    <i class='bx bx-log-in'></i>
+                    <strong>Entre na sua conta</strong>
+                    <span>Faça login para ver seus alunos.</span>
+                    <a href="login.html" class="panel-btn-outline">Entrar</a>
+                </div>
+
+                <div class="student-list" id="alunosList" hidden></div>
+            </section>
+
+            <div id="alunoDetalheHost"></div>
+        </main>
+    </div>
+    <script src="js/api/client.js"></script>
+    <script src="js/auth/session.js"></script>
+    <script src="js/lessons/lesson-utils.js"></script>
+    <script src="js/dashboard/painel.js"></script>
+    <script src="js/dashboard/list-utils.js"></script>
+    <script src="js/dashboard/alunos.js"></script>
+</body>
+
+</html>
