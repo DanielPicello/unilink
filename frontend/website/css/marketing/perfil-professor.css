@@ -417,3 +417,29 @@
 .demo-chip i {
     font-size: 14px;
 }
+
+.detalhe-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #FFFBEB;
+    color: #92400E;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detalhe-rating i {
+    color: #FFC107;
+}
+
+.detalhe-rating.detalhe-rating-empty {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+.detalhe-rating.detalhe-rating-empty i {
+    color: #9CA3AF;
+}

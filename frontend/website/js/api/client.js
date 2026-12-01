@@ -320,3 +320,29 @@ function getStudentLessonMetrics() {
 function getTeacherLessonMetrics() {
     return apiRequest("/lessons/teacher/metrics");
 }
+
+function getLessonRating(lessonId) {
+    return apiRequest(`/lessons/${encodeURIComponent(lessonId)}/rating`);
+}
+
+async function getLessonRatingOrNull(lessonId) {
+    try {
+        return await getLessonRating(lessonId);
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+    }
+}
+
+function createLessonRating(lessonId, rating) {
+    return apiRequest(`/lessons/${encodeURIComponent(lessonId)}/rating`, {
+        method: "POST",
+        body: { rating: Number(rating) },
+    });
+}
+
+function getTeacherRatingSummary(teacherId) {
+    return apiRequest(
+        `/teachers/${encodeURIComponent(teacherId)}/rating-summary`
+    );
+}

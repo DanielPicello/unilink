@@ -215,6 +215,28 @@ function filtrarProfessores(catalog) {
     return resultados;
 }
 
+function buildTeacherRating(teacher) {
+    const nota = ratingText(teacher.averageRating);
+    const total = Number(teacher.totalRatings ?? 0);
+    const semAvaliacao = !nota || total <= 0;
+
+    const box = document.createElement("span");
+    box.className = `card-rating${semAvaliacao ? " card-rating-empty" : ""}`;
+
+    const icon = document.createElement("i");
+    icon.className = "bx bxs-star";
+    icon.setAttribute("aria-hidden", "true");
+    box.appendChild(icon);
+
+    box.appendChild(
+        document.createTextNode(
+            semAvaliacao ? "Sem nota" : `${nota} (${total})`
+        )
+    );
+
+    return box;
+}
+
 function createTeacherCard(teacher) {
     const card = document.createElement("article");
     card.className = "card-professor";
@@ -262,15 +284,17 @@ function createTeacherCard(teacher) {
     const avaliacao = document.createElement("div");
     avaliacao.className = "avaliacao";
 
+    avaliacao.appendChild(buildTeacherRating(teacher));
+
     const taxa = document.createElement("strong");
     taxa.textContent = formatRate(teacher.hourlyRate);
     avaliacao.appendChild(taxa);
 
+    info.append(universidade, nome, formacao, cidade, avaliacao);
+
     const favButton = createFavoriteButton(teacher.teacherId);
     favButton.hidden = true;
-    avaliacao.appendChild(favButton);
-
-    info.append(universidade, nome, formacao, cidade, avaliacao);
+    card.appendChild(favButton);
 
     const modes = document.createElement("div");
     modes.className = "card-modes";

@@ -39,11 +39,14 @@ const detailHost = document.getElementById("lessonDetailHost");
 let detailUser = null;
 let detailLessonId = null;
 let detailLesson = null;
+let detailRating = null;
 let detailEvents = [];
 let detailEventPage = 0;
 let detailEventsTotalPages = 0;
 let detailReschedules = [];
 let detailBusy = false;
+let ratingChoice = null;
+let ratingBusy = false;
 
 function detailElement(tag, className = "", text = "") {
     const element = document.createElement(tag);
@@ -105,6 +108,7 @@ function closeDetail() {
     const modal = document.getElementById("lessonDetailModal");
     if (!modal) return;
 
+    closeRatingModal();
     modal.hidden = true;
     document.body.classList.remove("lesson-modal-open");
 
@@ -287,6 +291,21 @@ function renderDetailActions(container) {
             box.appendChild(detailAction("Confirmar conclusão", "completion-confirm", lesson.id));
             box.appendChild(detailAction("Contestar conclusão", "completion-dispute", lesson.id, "panel-btn-danger"));
         }
+    } else if (status === "COMPLETED") {
+        if (isStudent) {
+            if (detailRating) {
+                const nota = ratingText(detailRating.rating) ?? "—";
+                box.appendChild(detailNote(`Você avaliou: ${nota}/5.`));
+            } else {
+                box.appendChild(
+                    detailAction("Avaliar professor", "rating-open", lesson.id)
+                );
+            }
+        } else {
+            box.appendChild(
+                detailNote("Aula concluída — sem ações disponíveis.")
+            );
+        }
     } else {
         box.appendChild(
             detailNote(`${lessonStatusInfo(status).label} — sem ações disponíveis.`)
@@ -461,14 +480,17 @@ async function openLessonDetail(lessonId) {
 
     try {
         detailUser = await getOptionalUser();
+        detailRating = null;
 
-        const [lesson, events, reschedules] = await Promise.all([
+        const [lesson, events, reschedules, rating] = await Promise.all([
             getLesson(lessonId),
             getLessonEvents(lessonId, { page: 0, size: 20 }),
             listReschedules(lessonId, { page: 0, size: 10 }),
+            getLessonRatingOrNull(lessonId).catch(() => null),
         ]);
 
         detailLesson = lesson;
+        detailRating = rating;
 
         const eventsMeta = lessonPageMeta(events);
         detailEvents = eventsMeta.content;
@@ -581,7 +603,205 @@ async function submitReschedule(form) {
     }
 }
 
+function ensureRatingModal() {
+    let modal = document.getElementById("lessonRatingModal");
+    if (modal) return modal;
+
+    modal = detailElement("div", "rating-modal-backdrop");
+    modal.id = "lessonRatingModal";
+    modal.hidden = true;
+
+    const dialog = detailElement("div", "rating-modal");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "ratingModalTitle");
+
+    const head = detailElement("div", "rating-modal-head");
+    const title = detailElement("h2", "", "Avaliar professor");
+    title.id = "ratingModalTitle";
+
+    const close = detailElement("button", "rating-modal-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Fechar avaliação");
+    close.dataset.ratingClose = "1";
+
+    head.append(title, close);
+
+    const body = detailElement("div", "rating-modal-body");
+    body.appendChild(
+        detailElement(
+            "p",
+            "rating-modal-subtitle",
+            `Como foi a aula com ${detailLesson?.teacherName ?? "seu professor"}?`
+        )
+    );
+
+    const stars = detailElement("div", "rating-stars");
+
+    for (let star = 1; star <= 5; star += 1) {
+        const group = detailElement("span", "rating-star");
+
+        [star - 0.5, star].forEach((value, index) => {
+            const zone = detailElement(
+                "button",
+                `rating-star-half ${index === 0 ? "rating-star-left" : "rating-star-right"}`
+            );
+            zone.type = "button";
+            zone.dataset.ratingValue = String(value);
+            zone.setAttribute("aria-label", `${ratingText(value)} de 5`);
+
+            const icon = detailElement("i", "bx bxs-star");
+            icon.setAttribute("aria-hidden", "true");
+            zone.appendChild(icon);
+
+            if (value < 1) {
+                zone.disabled = true;
+                zone.tabIndex = -1;
+                zone.title = "A menor nota é 1,0";
+            }
+
+            group.appendChild(zone);
+        });
+
+        stars.appendChild(group);
+    }
+
+    body.appendChild(stars);
+    body.appendChild(
+        detailElement(
+            "p",
+            "rating-modal-hint",
+            "Notas de 1,0 a 5,0, em intervalos de 0,5."
+        )
+    );
+
+    const feedback = detailElement("p", "rating-inline-feedback");
+    feedback.hidden = true;
+    body.appendChild(feedback);
+
+    const submit = detailElement("button", "panel-btn-outline", "Enviar avaliação");
+    submit.type = "button";
+    submit.dataset.ratingSubmit = "1";
+    body.appendChild(submit);
+
+    dialog.append(head, body);
+    modal.appendChild(dialog);
+    (detailHost ?? document.body).appendChild(modal);
+
+    return modal;
+}
+
+function applyRatingSelection(value) {
+    const modal = document.getElementById("lessonRatingModal");
+    if (!modal) return;
+
+    modal.querySelectorAll("[data-rating-value]").forEach((zone) => {
+        const zoneValue = Number(zone.dataset.ratingValue);
+        const selected = Number.isFinite(value) && zoneValue <= value;
+
+        zone.classList.toggle("is-selected", selected);
+        zone.setAttribute(
+            "aria-pressed",
+            String(selected && zoneValue === value)
+        );
+    });
+}
+
+function openRatingModal() {
+    if (!detailLesson || !detailLessonId) return;
+
+    const modal = ensureRatingModal();
+    ratingChoice = null;
+    ratingBusy = false;
+    applyRatingSelection(null);
+
+    const subtitle = modal.querySelector(".rating-modal-subtitle");
+    if (subtitle) {
+        subtitle.textContent =
+            `Como foi a aula com ${detailLesson.teacherName ?? "seu professor"}?`;
+    }
+
+    const feedback = modal.querySelector(".rating-inline-feedback");
+    if (feedback) feedback.hidden = true;
+
+    const submit = modal.querySelector("[data-rating-submit]");
+    if (submit) {
+        submit.disabled = false;
+        submit.textContent = "Enviar avaliação";
+    }
+
+    modal.hidden = false;
+    modal.querySelector("[data-rating-value]:not([disabled])")?.focus();
+}
+
+function closeRatingModal() {
+    const modal = document.getElementById("lessonRatingModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+}
+
+async function submitRating(button) {
+    if (!detailLessonId || ratingBusy) return;
+
+    const modal = button.closest(".rating-modal-backdrop");
+    const feedback = modal?.querySelector(".rating-inline-feedback");
+
+    if (ratingChoice === null) {
+        if (feedback) {
+            feedback.textContent = "Escolha uma nota de 1,0 a 5,0.";
+            feedback.hidden = false;
+        }
+        return;
+    }
+
+    ratingBusy = true;
+    button.disabled = true;
+    button.textContent = "Enviando...";
+
+    try {
+        await createLessonRating(detailLessonId, ratingChoice);
+        closeRatingModal();
+        await openLessonDetail(detailLessonId);
+        document.dispatchEvent(new CustomEvent("lessons:refresh"));
+    } catch (error) {
+        if (feedback) {
+            feedback.textContent = apiErrorMessage(error);
+            feedback.hidden = false;
+        }
+        button.disabled = false;
+        button.textContent = "Enviar avaliação";
+    } finally {
+        ratingBusy = false;
+    }
+}
+
 document.addEventListener("click", (event) => {
+    const ratingModal = event.target.closest(".rating-modal-backdrop");
+    if (ratingModal) {
+        if (
+            event.target === ratingModal ||
+            event.target.closest("[data-rating-close]")
+        ) {
+            closeRatingModal();
+            return;
+        }
+
+        const zone = event.target.closest("[data-rating-value]");
+        if (zone && !zone.disabled) {
+            ratingChoice = Number(zone.dataset.ratingValue);
+            applyRatingSelection(ratingChoice);
+            return;
+        }
+
+        const submit = event.target.closest("[data-rating-submit]");
+        if (submit) {
+            submitRating(submit);
+            return;
+        }
+
+        return;
+    }
+
     const backdrop = event.target.closest(".lesson-modal-backdrop");
     if (backdrop && event.target === backdrop) {
         closeDetail();
@@ -599,6 +819,11 @@ document.addEventListener("click", (event) => {
         return;
     }
 
+    if (event.target.closest('[data-detail-action="rating-open"]')) {
+        openRatingModal();
+        return;
+    }
+
     const actionButton = event.target.closest("[data-detail-action]");
     if (actionButton) {
         runDetailAction(actionButton);
@@ -612,7 +837,15 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeDetail();
+    if (event.key !== "Escape") return;
+
+    const ratingModal = document.getElementById("lessonRatingModal");
+    if (ratingModal && !ratingModal.hidden) {
+        closeRatingModal();
+        return;
+    }
+
+    closeDetail();
 });
 
 document.addEventListener("submit", (event) => {

@@ -706,7 +706,7 @@
     }
 }
 
-.card-info .fav-btn {
+.card-professor .fav-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -724,22 +724,73 @@
     transition: .2s;
 }
 
-.card-info .fav-btn span {
+.card-professor .fav-btn span {
     display: none;
 }
 
-.card-info .fav-btn:hover,
-.card-info .fav-btn[aria-pressed="true"] {
+.card-professor .fav-btn:hover,
+.card-professor .fav-btn[aria-pressed="true"] {
     background: #FEE2E2;
     color: #DC2626;
     border-color: #FECACA;
 }
 
-.card-info .fav-btn:disabled {
+.card-professor .fav-btn:disabled {
     opacity: .6;
     cursor: wait;
 }
 
-.card-info .fav-btn[hidden] {
+.card-professor .fav-btn[hidden] {
+    display: none;
+}
+
+.card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #92400E;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.card-rating i {
+    color: #FFC107;
+    font-size: 15px;
+}
+
+.card-rating-empty {
+    color: #9CA3AF;
+    font-weight: 500;
+}
+
+.card-professor {
+    position: relative;
+}
+
+.card-professor .card-info .avaliacao {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 16px;
+}
+
+.card-professor .card-info .avaliacao strong {
+    font-size: 18px;
+    color: #111827;
+}
+
+.card-professor>.fav-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    background: rgba(255, 255, 255, .95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.card-professor>.fav-btn[hidden] {
     display: none;
 }

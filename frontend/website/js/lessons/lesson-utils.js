@@ -210,6 +210,18 @@ function formatLessonMode(mode) {
     return String(mode ?? "");
 }
 
+function ratingText(value) {
+    if (value === null || value === undefined || value === "") return null;
+
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return null;
+
+    return parsed.toLocaleString("pt-BR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    });
+}
+
 function lessonStatusInfo(status) {
     return LESSON_STATUS[status] ?? {
         label: String(status ?? ""),

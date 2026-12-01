@@ -358,6 +358,7 @@ async function initTeacherDetail() {
         setText("detailPeriod", teacher.period);
         setText("detailCity", teacher.city);
         setText("detailCityFact", teacher.city);
+        renderTeacherRating(teacher);
         setText("detailBio", teacher.bio);
 
         document.title = `${teacher.fullName} | UniLink`;
@@ -378,6 +379,21 @@ async function initTeacherDetail() {
                 : "Este perfil pode ter sido desativado ou não estar mais disponível na busca."
         );
     }
+}
+
+function renderTeacherRating(teacher) {
+    const box = document.getElementById("detailRating");
+    const text = document.getElementById("detailRatingText");
+    if (!box || !text) return;
+
+    const nota = ratingText(teacher.averageRating);
+    const total = Number(teacher.totalRatings ?? 0);
+    const semAvaliacao = !nota || total <= 0;
+
+    text.textContent = semAvaliacao
+        ? "Sem avaliações"
+        : `${nota} (${total})`;
+    box.classList.toggle("detalhe-rating-empty", semAvaliacao);
 }
 
 function renderDemoChip() {
