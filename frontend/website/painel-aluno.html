@@ -187,37 +187,50 @@
                 </div>
             </section>
             <section class="panel-grid-3">
-                <div class="panel-card">
+                <div class="panel-card" id="tarefasResumoCard">
                     <div class="panel-card-header">
                         <h2>Minhas tarefas</h2>
+                        <div class="panel-card-header-actions">
+                            <label class="panel-inline-label" for="tarefasResumoOrdenar">Ordenar</label>
+                            <select class="panel-inline-select" id="tarefasResumoOrdenar">
+                                <option value="dueAt_asc" selected>Prazo</option>
+                                <option value="priority_desc">Prioridade</option>
+                                <option value="createdAt_desc">Recentes</option>
+                            </select>
+                        </div>
                     </div>
-                    <ul class="panel-task-list">
-                        <li class="panel-task panel-task-done">
-                            <i class='bx bx-check-circle'></i>
-                            <span>Ler capítulo 3 — Cálculo I</span>
-                        </li>
-                        <li class="panel-task">
-                            <i class='bx bx-circle'></i>
-                            <span>Lista de exercícios — Física II</span>
-                        </li>
-                        <li class="panel-task">
-                            <i class='bx bx-circle'></i>
-                            <span>Projeto final — Programação Web</span>
-                        </li>
-                        <li class="panel-task">
-                            <i class='bx bx-circle'></i>
-                            <span>Revisão para prova — Química</span>
-                        </li>
-                    </ul>
-                    <div class="panel-progress">
+
+                    <div class="panel-task-feedback" id="tarefasResumoLoading">
+                        <i class='bx bx-loader-alt bx-spin'></i>
+                        <span>Carregando tarefas...</span>
+                    </div>
+
+                    <div class="panel-task-feedback" id="tarefasResumoError" hidden>
+                        <i class='bx bx-error-circle'></i>
+                        <span id="tarefasResumoErrorText">Não foi possível carregar as tarefas.</span>
+                        <button type="button" class="panel-btn-outline panel-btn-sm" id="tarefasResumoRetry">Tentar
+                            novamente</button>
+                    </div>
+
+                    <ul class="panel-task-list" id="tarefasResumoLista" hidden></ul>
+
+                    <div class="panel-task-feedback panel-task-empty" id="tarefasResumoEmpty" hidden>
+                        <p>Nenhuma tarefa pendente. Organize seus estudos.</p>
+                        <a href="painel-tarefas.html" class="panel-btn-outline panel-btn-sm">Criar tarefa</a>
+                    </div>
+
+                    <div class="panel-progress" id="tarefasResumoProgress">
                         <div class="panel-progress-top">
                             <span>Progresso semanal</span>
-                            <strong>25%</strong>
+                            <strong id="tarefasResumoProgressLabel">—</strong>
                         </div>
                         <div class="panel-progress-track">
-                            <div class="panel-progress-fill" style="width:25%"></div>
+                            <div class="panel-progress-fill" id="tarefasResumoProgressFill" style="width:0%"></div>
                         </div>
+                        <p class="panel-task-progress-note" id="tarefasResumoProgressNote"></p>
                     </div>
+
+                    <a href="painel-tarefas.html" class="panel-link panel-task-view-all">Ver todas as tarefas</a>
                 </div>
                 <div class="panel-card">
                     <div class="panel-card-header">
@@ -282,6 +295,7 @@
     <script src="js/dashboard/list-utils.js"></script>
     <script src="js/dashboard/aulas.js"></script>
     <script src="js/dashboard/agenda.js"></script>
+    <script src="js/dashboard/tarefas-resumo.js"></script>
 </body>
 
 </html>

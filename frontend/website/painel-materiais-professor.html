@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materiais | UniLink</title>
+    <link rel="icon" type="image/png" href="img/marca/favicon.png">
+    <link rel="stylesheet" href="css/dashboard/painel.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script>
+        document.documentElement.classList.add("panel-guard-pending");
+        setTimeout(function () {
+            document.documentElement.classList.remove("panel-guard-pending");
+        }, 3000);
+    </script>
+</head>
+
+<body class="panel-body">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <aside class="panel-sidebar" id="panelSidebar" data-panel="professor">
+        <div class="panel-logo-block">
+            <a href="index.html" class="panel-logo">
+                <div class="panel-logo-icon">
+                    <img src="img/marca/logo.png" alt="Logo">
+                </div>
+                <span class="panel-logo-text">Uni<span>Link</span></span>
+            </a>
+        </div>
+        <nav class="panel-nav" id="panelNav"></nav>
+        <div class="panel-sidebar-bottom">
+            <a href="configuracoes.html" class="panel-nav-link">
+                <i class='bx bx-cog'></i>
+                <span>Configurações</span>
+            </a>
+            <a href="faq.html" class="panel-nav-link">
+                <i class='bx bx-help-circle'></i>
+                <span>Ajuda</span>
+            </a>
+            <a href="index.html" class="panel-nav-link panel-logout">
+                <i class='bx bx-log-out'></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </aside>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <div class="panel-main">
+        <header class="panel-topbar">
+            <button class="panel-toggle-btn" id="sidebarToggle" aria-label="Abrir/fechar menu">
+                <i class='bx bx-dock-left'></i>
+            </button>
+            <div class="panel-search">
+                <i class='bx bx-search'></i>
+                <input type="text" placeholder="Buscar aulas, alunos, vagas...">
+            </div>
+            <div class="panel-topbar-actions">
+                <button class="panel-icon-btn" aria-label="Notificações">
+                    <i class='bx bx-bell'></i>
+                </button>
+                <div class="panel-avatar">PL</div>
+            </div>
+        </header>
+
+        <main id="conteudo" tabindex="-1" class="panel-content">
+            <section class="fav-page-head">
+                <span class="panel-chip">
+                    <i class='bx bx-file'></i>
+                    Materiais
+                </span>
+                <h1>Materiais</h1>
+                <p>Envie e gerencie arquivos para seus alunos.</p>
+            </section>
+
+            <section class="fav-stats" id="materialsStats" aria-label="Resumo dos materiais">
+                <div class="panel-stat-card">
+                    <div class="panel-stat-icon panel-icon-blue"><i class='bx bx-file' aria-hidden="true"></i></div>
+                    <span class="panel-stat-label">Na página</span>
+                    <strong class="panel-stat-value" id="materialsStatPage">—</strong>
+                </div>
+                <div class="panel-stat-card">
+                    <div class="panel-stat-icon panel-icon-orange"><i class='bx bx-download' aria-hidden="true"></i>
+                    </div>
+                    <span class="panel-stat-label">Recebidos</span>
+                    <strong class="panel-stat-value" id="materialsStatReceived">—</strong>
+                </div>
+                <div class="panel-stat-card">
+                    <div class="panel-stat-icon panel-icon-green"><i class='bx bx-upload' aria-hidden="true"></i></div>
+                    <span class="panel-stat-label">Enviados por mim</span>
+                    <strong class="panel-stat-value" id="materialsStatSent">—</strong>
+                </div>
+            </section>
+
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <h2>Meus materiais</h2>
+                    <button type="button" class="panel-btn-primary panel-btn-sm" id="btnNovoMaterial">
+                        <i class='bx bx-plus'></i> Enviar material
+                    </button>
+                </div>
+
+                <p class="lesson-action-feedback" id="materialsActionFeedback" role="alert" hidden></p>
+
+                <div class="list-filters">
+                    <input type="search" class="list-search" id="materialsSearch"
+                        placeholder="Buscar por nome do arquivo" aria-label="Buscar materiais por nome do arquivo">
+                    <select class="list-select" id="materialsSentBy" aria-label="Filtrar por origem">
+                        <option value="">Todos</option>
+                        <option value="true">Enviados por mim</option>
+                        <option value="false">Recebidos</option>
+                    </select>
+                </div>
+
+                <div class="fav-state" id="materialsLoading">
+                    <i class='bx bx-loader-alt bx-spin'></i>
+                    <strong>Carregando materiais...</strong>
+                </div>
+
+                <div class="fav-state" id="materialsEmpty" hidden>
+                    <i class='bx bx-file'></i>
+                    <strong>Nenhum material encontrado</strong>
+                    <span>Envie arquivos para seus alunos a partir daqui.</span>
+                    <button type="button" class="panel-btn-outline" id="materialsEmptyCreate">Enviar material</button>
+                </div>
+
+                <div class="fav-state" id="materialsError" hidden>
+                    <i class='bx bx-error-circle'></i>
+                    <strong>Não foi possível carregar</strong>
+                    <span>Verifique sua conexão e tente novamente.</span>
+                    <button type="button" class="panel-btn-outline" id="materialsRetry">Tentar novamente</button>
+                </div>
+
+                <div class="fav-state" id="materialsForbidden" hidden>
+                    <i class='bx bx-lock'></i>
+                    <strong>Área indisponível</strong>
+                    <span>Este painel exige um perfil de professor ativo.</span>
+                </div>
+
+                <div class="fav-state" id="materialsLogin" hidden>
+                    <i class='bx bx-log-in'></i>
+                    <strong>Entre na sua conta</strong>
+                    <span>Faça login para ver seus materiais.</span>
+                    <a href="login.html" class="panel-btn-outline">Entrar</a>
+                </div>
+
+                <div class="panel-lesson-list" id="materialsList" hidden></div>
+                <div class="list-pager" id="materialsPager" hidden></div>
+            </section>
+        </main>
+    </div>
+
+    <div class="task-modal-backdrop" id="materialModalBackdrop" hidden>
+        <div class="task-modal" role="dialog" aria-modal="true" aria-labelledby="materialModalTitle">
+            <div class="task-modal-head">
+                <h2 id="materialModalTitle">Enviar material</h2>
+                <button type="button" class="task-modal-close" id="materialModalClose" aria-label="Fechar">×</button>
+            </div>
+            <form class="task-modal-body" id="materialForm">
+                <label class="task-label" for="materialSubject">Matéria *</label>
+                <select class="task-input" id="materialSubject" required>
+                    <option value="">Carregando matérias...</option>
+                </select>
+
+                <label class="task-label" for="materialStudents">Alunos elegíveis *</label>
+                <div class="task-input" style="max-height:180px; overflow:auto; padding:8px;" id="materialStudentsWrap">
+                    <p class="lesson-muted" style="margin:0; font-size:12px;">Escolha uma matéria para carregar os
+                        alunos.</p>
+                </div>
+                <p class="lesson-muted" style="margin:6px 0 0; font-size:12px;">Selecione um ou mais alunos (máx. 100).
+                </p>
+
+                <label class="task-label" for="materialFile">Arquivo *</label>
+                <input class="task-input" id="materialFile" type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    required>
+                <p class="lesson-muted" style="margin:6px 0 0; font-size:12px;">PDF, PNG, JPEG, DOCX ou XLSX. Até 10 MB.
+                </p>
+
+                <label class="task-label" for="materialNote">Observação (opcional)</label>
+                <textarea class="task-textarea" id="materialNote" rows="3" maxlength="1000"></textarea>
+
+                <p class="task-inline-feedback" id="materialFormFeedback" hidden></p>
+
+                <div class="task-modal-actions">
+                    <button type="submit" class="panel-btn-primary" id="materialSubmitBtn">Enviar</button>
+                    <button type="button" class="panel-btn-outline" id="materialModalCancel">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api/client.js"></script>
+    <script src="js/auth/session.js"></script>
+    <script src="js/lessons/lesson-utils.js"></script>
+    <script src="js/dashboard/painel.js"></script>
+    <script src="js/dashboard/list-utils.js"></script>
+    <script src="js/dashboard/materiais-professor.js"></script>
+</body>
+
+</html>

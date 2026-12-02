@@ -246,76 +246,11 @@
                 <h2>Professores em destaque</h2>
                 <a href="professores.html">Ver todos</a>
             </div>
-            <div class="teachers">
-                <div class="card-teachers">
-                    <img src="img/professores/teacher-1.jpg" alt="Mariana Oliveira">
-                    <div class="card-content">
-                        <span class="university">USP</span>
-                        <h3>Mariana Oliveira</h3>
-                        <p class="course">Engenharia Civil</p>
-                        <div class="info">
-                            <span>
-                                <i class='bx bxs-star' style="color:#FFC107"></i>
-                                4.9 (128)
-                            </span>
-                            <strong>R$ 70/h</strong>
-                        </div>
-                        <span class="status online">Online</span>
-                        <button>Ver Perfil</button>
-                    </div>
-                </div>
-                <div class="card-teachers">
-                    <img src="img/professores/teacher-2.jpg" alt="João Pedro">
-                    <div class="card-content">
-                        <span class="university">UNICAMP</span>
-                        <h3>João Pedro Lima</h3>
-                        <p class="course">Ciência da Computação</p>
-                        <div class="info">
-                            <span>
-                                <i class='bx bxs-star' style="color:#FFC107"></i>
-                                4.8 (95)
-                            </span>
-                            <strong>R$ 65/h</strong>
-                        </div>
-                        <span class="status online">Online</span>
-                        <button>Ver Perfil</button>
-                    </div>
-                </div>
-                <div class="card-teachers">
-                    <img src="img/professores/teacher-3.jpg" alt="Beatriz Santos">
-                    <div class="card-content">
-                        <span class="university">UFRJ</span>
-                        <h3>Beatriz Santos</h3>
-                        <p class="course">Biologia</p>
-                        <div class="info">
-                            <span>
-                                <i class='bx bxs-star' style="color:#FFC107"></i>
-                                4.9 (110)
-                            </span>
-                            <strong>R$ 60/h</strong>
-                        </div>
-                        <span class="status presencial">Presencial</span>
-                        <button>Ver Perfil</button>
-                    </div>
-                </div>
-                <div class="card-teachers">
-                    <img src="img/professores/teacher-4.jpg" alt="Lucas Almeida">
-                    <div class="card-content">
-                        <span class="university">FGV</span>
-                        <h3>Lucas Almeida</h3>
-                        <p class="course">Administração</p>
-                        <div class="info">
-                            <span>
-                                <i class='bx bxs-star' style="color:#FFC107"></i>
-                                4.7 (88)
-                            </span>
-                            <strong>R$ 55/h</strong>
-                        </div>
-                        <span class="status online">Online</span>
-                        <button>Ver Perfil</button>
-                    </div>
-                </div>
+            <div class="teachers" id="featuredTeachers" aria-busy="true">
             </div>
+            <p class="teachers-empty" id="featuredTeachersEmpty" hidden>
+                Ainda não há professores com avaliações suficientes.
+            </p>
         </section>
         <section class="recruitment">
             <div class="recruitment-container">
@@ -496,7 +431,7 @@
                         <div class="footer-logo-icon">
                             <img src="img/marca/logo.png" alt="Logo">
                         </div>
-                        <span>UniLink</span>
+                        <span>Uni<span style="color:#2563EB">Link</span></span>
                     </a>
                     <p>
                         Conectando universitários, alunos e empresas para um futuro com mais conhecimento e
@@ -547,6 +482,7 @@
     <script src="js/auth/session.js"></script>
     <script src="js/auth/nav.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/marketing/destaques-index.js"></script>
 </body>
 
 </html>

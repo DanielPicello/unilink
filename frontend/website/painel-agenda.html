@@ -94,32 +94,41 @@
                 <a href="login.html" class="panel-btn-outline">Entrar</a>
             </div>
 
-            <section class="panel-card" id="agendaCard" hidden>
-                <div class="panel-card-header">
-                    <h2>Calendário de aulas</h2>
-                    <a href="painel-aulas.html" class="panel-link">Ver minhas aulas</a>
-                </div>
-
-                <div class="panel-calendar" id="panelCalendar">
-                    <div class="agenda-calendar-head">
-                        <button type="button" class="agenda-nav-btn" data-agenda-prev aria-label="Mês anterior">
-                            <i class='bx bx-chevron-left'></i>
-                        </button>
-                        <strong class="agenda-month" id="agendaMonth"></strong>
-                        <button type="button" class="agenda-nav-btn" data-agenda-next aria-label="Próximo mês">
-                            <i class='bx bx-chevron-right'></i>
-                        </button>
-                        <button type="button" class="agenda-today-btn" data-agenda-today>Hoje</button>
+            <section class="agenda-layout" id="agendaCard" hidden>
+                <div class="panel-card agenda-layout-main">
+                    <div class="panel-card-header">
+                        <h2>Calendário de aulas</h2>
+                        <a href="painel-aulas.html" class="panel-link">Ver minhas aulas</a>
                     </div>
 
-                    <div class="panel-calendar-grid panel-calendar-weekdays">
-                        <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                    <div class="panel-calendar" id="panelCalendar">
+                        <div class="agenda-calendar-head">
+                            <button type="button" class="agenda-nav-btn" data-agenda-prev aria-label="Mês anterior">
+                                <i class='bx bx-chevron-left'></i>
+                            </button>
+                            <strong class="agenda-month" id="agendaMonth"></strong>
+                            <button type="button" class="agenda-nav-btn" data-agenda-next aria-label="Próximo mês">
+                                <i class='bx bx-chevron-right'></i>
+                            </button>
+                            <button type="button" class="agenda-today-btn" data-agenda-today>Hoje</button>
+                        </div>
+
+                        <div class="panel-calendar-grid panel-calendar-weekdays">
+                            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                        </div>
+                        <div class="panel-calendar-grid panel-calendar-days" id="agendaDays"></div>
+                        <div class="panel-calendar-legend" id="agendaLegend"></div>
                     </div>
-                    <div class="panel-calendar-grid panel-calendar-days" id="agendaDays"></div>
-                    <div class="panel-calendar-legend" id="agendaLegend"></div>
+
                 </div>
 
-                <div id="agendaDayList" class="agenda-day-list"></div>
+                <aside class="panel-card agenda-layout-side">
+                    <div class="panel-card-header">
+                        <h2>Aulas do dia</h2>
+                    </div>
+
+                    <div id="agendaDayList" class="agenda-day-list"></div>
+                </aside>
             </section>
         </main>
     </div>

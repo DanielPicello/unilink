@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas tarefas | UniLink</title>
+    <link rel="icon" type="image/png" href="img/marca/favicon.png">
+    <link rel="stylesheet" href="css/dashboard/painel.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script>
+        document.documentElement.classList.add("panel-guard-pending");
+        setTimeout(function () {
+            document.documentElement.classList.remove("panel-guard-pending");
+        }, 3000);
+    </script>
+</head>
+
+<body class="panel-body">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <aside class="panel-sidebar" id="panelSidebar" data-panel="aluno">
+        <div class="panel-logo-block">
+            <a href="index.html" class="panel-logo">
+                <div class="panel-logo-icon">
+                    <img src="img/marca/logo.png" alt="Logo">
+                </div>
+                <span class="panel-logo-text">Uni<span>Link</span></span>
+            </a>
+        </div>
+        <nav class="panel-nav" id="panelNav"></nav>
+        <div class="panel-sidebar-bottom">
+            <a href="configuracoes.html" class="panel-nav-link">
+                <i class='bx bx-cog'></i>
+                <span>Configurações</span>
+            </a>
+            <a href="faq.html" class="panel-nav-link">
+                <i class='bx bx-help-circle'></i>
+                <span>Ajuda</span>
+            </a>
+            <a href="index.html" class="panel-nav-link panel-logout">
+                <i class='bx bx-log-out'></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </aside>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <div class="panel-main">
+        <header class="panel-topbar">
+            <button class="panel-toggle-btn" id="sidebarToggle" aria-label="Abrir/fechar menu">
+                <i class='bx bx-dock-left'></i>
+            </button>
+            <div class="panel-search">
+                <i class='bx bx-search'></i>
+                <input type="text" placeholder="Buscar aulas, professores, vagas...">
+            </div>
+            <div class="panel-topbar-actions">
+                <button class="panel-icon-btn" aria-label="Notificações">
+                    <i class='bx bx-bell'></i>
+                </button>
+                <div class="panel-avatar">AN</div>
+            </div>
+        </header>
+
+        <main id="conteudo" tabindex="-1" class="panel-content">
+            <section class="fav-page-head">
+                <span class="panel-chip">
+                    <i class='bx bx-list-check'></i>
+                    Tarefas
+                </span>
+                <h1>Minhas tarefas</h1>
+                <p>Organize seus estudos, prazos e prioridades.</p>
+            </section>
+
+            <section class="fav-stats" id="tasksStats" aria-label="Resumo das tarefas"></section>
+
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <h2>Todas as tarefas</h2>
+                    <button type="button" class="panel-btn-primary panel-btn-sm" id="btnNovaTarefa">
+                        <i class='bx bx-plus'></i> Nova tarefa
+                    </button>
+                </div>
+
+                <p class="lesson-action-feedback" id="tasksActionFeedback" role="alert" hidden></p>
+
+                <div class="list-filters">
+                    <input type="search" class="list-search" id="tasksSearch"
+                        placeholder="Buscar título, matéria ou professor" aria-label="Buscar tarefas">
+                    <select class="list-select" id="tasksPriority" aria-label="Filtrar por prioridade">
+                        <option value="">Todas as prioridades</option>
+                        <option value="HIGH">Alta</option>
+                        <option value="MEDIUM">Média</option>
+                        <option value="LOW">Baixa</option>
+                    </select>
+                    <select class="list-select" id="tasksType" aria-label="Filtrar por tipo">
+                        <option value="">Todos os tipos</option>
+                        <option value="STUDY">Estudo</option>
+                        <option value="PERSONAL">Pessoal</option>
+                    </select>
+                </div>
+
+                <div class="lesson-filters" id="tasksStatusFilters"></div>
+
+                <div class="list-filters" style="margin-top: 10px;">
+                    <label class="tasks-check"><input type="checkbox" id="tasksOverdue"> Só atrasadas</label>
+                    <label class="tasks-check"><input type="checkbox" id="tasksWithoutDeadline"> Sem prazo</label>
+                    <select class="list-select" id="tasksSort" aria-label="Ordenar tarefas">
+                        <option value="dueAt_asc">Prazo (mais próximo)</option>
+                        <option value="dueAt_desc">Prazo (mais distante)</option>
+                        <option value="createdAt_desc">Criadas (recentes)</option>
+                        <option value="updatedAt_desc">Atualizadas (recentes)</option>
+                        <option value="title_asc">Título (A–Z)</option>
+                    </select>
+                </div>
+
+                <div class="fav-state" id="tasksLoading">
+                    <i class='bx bx-loader-alt bx-spin'></i>
+                    <strong>Carregando tarefas...</strong>
+                </div>
+
+                <div class="fav-state" id="tasksEmpty" hidden>
+                    <i class='bx bx-list-check'></i>
+                    <strong>Nenhuma tarefa encontrada</strong>
+                    <span>Crie uma tarefa para organizar seus estudos.</span>
+                    <button type="button" class="panel-btn-outline" id="tasksEmptyCreate">Criar tarefa</button>
+                </div>
+
+                <div class="fav-state" id="tasksError" hidden>
+                    <i class='bx bx-error-circle'></i>
+                    <strong>Não foi possível carregar</strong>
+                    <span>Verifique sua conexão e tente novamente.</span>
+                    <button type="button" class="panel-btn-outline" id="tasksRetry">Tentar novamente</button>
+                </div>
+
+                <div class="fav-state" id="tasksForbidden" hidden>
+                    <i class='bx bx-lock'></i>
+                    <strong>Área indisponível</strong>
+                    <span>Este painel exige um perfil de aluno ativo.</span>
+                </div>
+
+                <div class="fav-state" id="tasksLogin" hidden>
+                    <i class='bx bx-log-in'></i>
+                    <strong>Entre na sua conta</strong>
+                    <span>Faça login para acompanhar suas tarefas.</span>
+                    <a href="login.html" class="panel-btn-outline">Entrar</a>
+                </div>
+
+                <div class="panel-lesson-list" id="tasksList" hidden></div>
+                <div class="list-pager" id="tasksPager" hidden></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal tarefa (estilo semelhante ao modal de detalhes, mas simples) -->
+    <div class="task-modal-backdrop" id="taskModalBackdrop" hidden>
+        <div class="task-modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+            <div class="task-modal-head">
+                <h2 id="taskModalTitle">Nova tarefa</h2>
+                <button type="button" class="task-modal-close" id="taskModalClose" aria-label="Fechar">×</button>
+            </div>
+            <form class="task-modal-body" id="taskForm">
+                <input type="hidden" id="taskId">
+
+                <label class="task-label" for="taskTitle">Título *</label>
+                <input class="task-input" id="taskTitle" type="text" maxlength="180" required>
+
+                <label class="task-label" for="taskDescription">Descrição</label>
+                <textarea class="task-textarea" id="taskDescription" rows="3"></textarea>
+
+                <div class="task-grid">
+                    <div>
+                        <label class="task-label" for="taskType">Tipo *</label>
+                        <select class="task-input" id="taskType" required>
+                            <option value="STUDY">Estudo</option>
+                            <option value="PERSONAL">Pessoal</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="task-label" for="taskPriority">Prioridade</label>
+                        <select class="task-input" id="taskPriority">
+                            <option value="MEDIUM">Média</option>
+                            <option value="LOW">Baixa</option>
+                            <option value="HIGH">Alta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="taskStudyFields">
+                    <label class="task-label" for="taskSubject">Matéria</label>
+                    <input class="task-input" id="taskSubject" type="text" maxlength="120">
+
+                    <div class="task-grid">
+                        <div>
+                            <label class="task-label" for="taskTeacherMode">Professor</label>
+                            <select class="task-input" id="taskTeacherMode">
+                                <option value="">Sem professor</option>
+                                <option value="linked">Professor do UniLink (com aula)</option>
+                                <option value="external">Outro professor</option>
+                            </select>
+                        </div>
+                        <div id="taskLinkedTeacherWrap" hidden>
+                            <label class="task-label" for="taskLinkedTeacher">Escolher professor</label>
+                            <select class="task-input" id="taskLinkedTeacher">
+                                <option value="">Selecione...</option>
+                            </select>
+                        </div>
+                        <div id="taskExternalTeacherWrap" hidden>
+                            <label class="task-label" for="taskExternalTeacher">Nome do professor</label>
+                            <input class="task-input" id="taskExternalTeacher" type="text" maxlength="150">
+                        </div>
+                    </div>
+                </div>
+
+                <label class="task-label" for="taskDueAt">Prazo (opcional)</label>
+                <input class="task-input" id="taskDueAt" type="datetime-local">
+
+                <p class="task-inline-feedback" id="taskFormFeedback" hidden></p>
+
+                <div class="task-modal-actions">
+                    <button type="submit" class="panel-btn-primary" id="taskSubmitBtn">Salvar</button>
+                    <button type="button" class="panel-btn-outline" id="taskCancelBtn">Cancelar</button>
+                    <button type="button" class="panel-btn-danger" id="taskDeleteBtn" hidden>Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api/client.js"></script>
+    <script src="js/auth/session.js"></script>
+    <script src="js/lessons/lesson-utils.js"></script>
+    <script src="js/dashboard/painel.js"></script>
+    <script src="js/dashboard/list-utils.js"></script>
+    <script src="js/dashboard/tarefas.js"></script>
+</body>
+
+</html>

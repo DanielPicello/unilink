@@ -346,3 +346,125 @@ function getTeacherRatingSummary(teacherId) {
         `/teachers/${encodeURIComponent(teacherId)}/rating-summary`
     );
 }
+
+function buildTaskQuery(params = {}) {
+    const query = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (value === null || value === undefined || value === "") return;
+        if (typeof value === "boolean") {
+            query.set(key, String(value));
+            return;
+        }
+        query.set(key, value);
+    });
+
+    const text = query.toString();
+    return text ? `?${text}` : "";
+}
+
+function listStudentTasks(params = {}) {
+    const query = buildTaskQuery(params);
+    return apiRequest(`/student/tasks${query}`);
+}
+
+function getStudentTaskSummary() {
+    return apiRequest("/student/tasks/summary");
+}
+
+function getStudentTask(taskId) {
+    return apiRequest(`/student/tasks/${encodeURIComponent(taskId)}`);
+}
+
+function createStudentTask(payload) {
+    return apiRequest("/student/tasks", {
+        method: "POST",
+        body: payload,
+    });
+}
+
+function updateStudentTask(taskId, payload) {
+    return apiRequest(`/student/tasks/${encodeURIComponent(taskId)}`, {
+        method: "PUT",
+        body: payload,
+    });
+}
+
+function updateStudentTaskStatus(taskId, status) {
+    return apiRequest(`/student/tasks/${encodeURIComponent(taskId)}/status`, {
+        method: "PATCH",
+        body: { status },
+    });
+}
+
+function deleteStudentTask(taskId) {
+    return apiRequest(`/student/tasks/${encodeURIComponent(taskId)}`, {
+        method: "DELETE",
+    });
+}
+
+function buildMaterialsQuery(params = {}) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+        if (value === null || value === undefined || value === "") return;
+        if (typeof value === "boolean") {
+            query.set(key, String(value));
+            return;
+        }
+        query.set(key, String(value));
+    });
+    const text = query.toString();
+    return text ? `?${text}` : "";
+}
+
+function sendMaterial(metadata, file) {
+    const formData = new FormData();
+    formData.append(
+        "metadata",
+        new Blob([JSON.stringify(metadata)], { type: "application/json" })
+    );
+    formData.append("file", file);
+    return apiRequest("/materials", { method: "POST", body: formData });
+}
+
+function getEligibleStudents(teacherSubjectId) {
+    const q = buildMaterialsQuery({ teacherSubjectId });
+    return apiRequest(`/materials/eligible-students${q}`);
+}
+
+function getEligibleTeachers() {
+    return apiRequest("/materials/eligible-teachers");
+}
+
+function listMaterials(params = {}) {
+    const q = buildMaterialsQuery(params);
+    return apiRequest(`/materials${q}`);
+}
+
+function getMaterial(shareId) {
+    return apiRequest(`/materials/${encodeURIComponent(shareId)}`);
+}
+
+function getMaterialContentUrl(shareId, { download = false } = {}) {
+    const q = download ? "?download=true" : "?download=false";
+    return `${API_BASE}/materials/${encodeURIComponent(shareId)}/content${q}`;
+}
+
+async function fetchMaterialContentBlob(shareId, { download = false } = {}) {
+    const url = getMaterialContentUrl(shareId, { download });
+    const response = await fetch(url, { method: "GET", credentials: "include" });
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new ApiError(
+            response.status,
+            data?.message ?? "Erro ao baixar arquivo.",
+            data?.validationErrors
+        );
+    }
+    const blob = await response.blob();
+    return { blob, contentType: response.headers.get("content-type") || blob.type };
+}
+
+function deleteMaterial(shareId) {
+    return apiRequest(`/materials/${encodeURIComponent(shareId)}`, { method: "DELETE" });
+}

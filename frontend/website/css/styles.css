@@ -652,12 +652,16 @@ header.scrolled {
 }
 
 .teachers {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
     gap: 22px;
 }
 
 .card-teachers {
+    flex: 0 0 280px;
+    max-width: 100%;
     background: #fff;
     border: 1px solid #E5E7EB;
     border-radius: 18px;
@@ -677,6 +681,37 @@ header.scrolled {
     height: 290px;
     object-fit: cover;
     display: block;
+}
+
+.card-teachers-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 290px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.card-teachers-statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.card-teachers-statuses .status {
+    margin-bottom: 0;
+}
+
+.teachers-empty {
+    margin: 0;
+    padding: 24px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 18px;
+    color: #64748B;
+    text-align: center;
 }
 
 .card-content {
@@ -1280,10 +1315,6 @@ header.scrolled {
         font-size: 16px;
     }
 
-    .teachers {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .testimonials-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1398,8 +1429,9 @@ header.scrolled {
         font-size: 24px;
     }
 
-    .teachers {
-        grid-template-columns: 1fr;
+    .card-teachers {
+        flex: 0 1 100%;
+        max-width: 360px;
     }
 
     .card-teachers img {

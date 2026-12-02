@@ -49,6 +49,13 @@ const LESSON_STATUS = Object.freeze({
     },
 });
 
+function formatFileSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 const LESSON_DURATION_OPTIONS = Object.freeze([60, 90, 120, 150, 180, 210, 240]);
 
 function lessonLocalParts(value = new Date()) {

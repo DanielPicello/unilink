@@ -8,8 +8,8 @@ const panelConfig = {
                     { icon: "bx-grid-alt", text: "Visão geral", href: "painel-aluno.html" },
                     { icon: "bx-book-open", text: "Minhas aulas", href: "painel-aulas.html" },
                     { icon: "bx-calendar", text: "Agenda", href: "painel-agenda.html" },
-                    { icon: "bx-check-square", text: "Tarefas", href: "#" },
-                    { icon: "bx-folder", text: "Materiais", href: "#" }
+                    { icon: "bx-check-square", text: "Tarefas", href: "painel-tarefas.html" },
+                    { icon: "bx-folder", text: "Materiais", href: "painel-materiais.html" }
                 ]
             },
             {
@@ -38,7 +38,7 @@ const panelConfig = {
                     { icon: "bx-calendar", text: "Agenda", href: "painel-agenda-professor.html" },
                     { icon: "bx-book-open", text: "Minhas aulas", href: "painel-aulas-professor.html" },
                     { icon: "bx-group", text: "Meus alunos", href: "painel-alunos.html" },
-                    { icon: "bx-folder", text: "Materiais", href: "#" }
+                    { icon: "bx-folder", text: "Materiais", href: "painel-materiais-professor.html" }
                 ]
             },
             {
