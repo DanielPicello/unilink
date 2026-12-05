@@ -22,7 +22,7 @@ const panelConfig = {
             {
                 label: "Conta",
                 items: [
-                    { icon: "bx-credit-card", text: "Pagamentos", href: "#" },
+                    { icon: "bx-credit-card", text: "Pagamentos", href: "painel-financeiro.html" },
                     { icon: "bx-user-circle", text: "Meu perfil", href: "perfil.html" }
                 ]
             }
@@ -44,7 +44,7 @@ const panelConfig = {
             {
                 label: "Negócios",
                 items: [
-                    { icon: "bx-wallet", text: "Ganhos", href: "#" },
+                    { icon: "bx-wallet", text: "Ganhos", href: "painel-financeiro-professor.html" },
                     { icon: "bx-bulb", text: "Oportunidades", href: "#" },
                     { icon: "bx-message-rounded-dots", text: "Mensagens", href: "#" }
                 ]
@@ -107,7 +107,6 @@ function renderPanelSidebar() {
     if (!config) return;
 
     const logoSub = sidebar.querySelector(".panel-logo-sub");
-    if (logoSub) logoSub.textContent = `Painel · ${config.label}`;
 
     const currentPage = window.location.pathname.split("/").pop() || "index.html";
     const groups = [...config.groups, explorarGroup];

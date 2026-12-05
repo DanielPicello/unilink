@@ -468,3 +468,33 @@ async function fetchMaterialContentBlob(shareId, { download = false } = {}) {
 function deleteMaterial(shareId) {
     return apiRequest(`/materials/${encodeURIComponent(shareId)}`, { method: "DELETE" });
 }
+
+function getStudentFinanceSummary(month) {
+    const query = month ? `?month=${encodeURIComponent(month)}` : "";
+    return apiRequest(`/finance/student/summary${query}`);
+}
+
+function getStudentFinanceEntries({ month, status, page = 0, size = 20 } = {}) {
+    const query = new URLSearchParams();
+    if (month) query.set("month", month);
+    if (status) query.set("status", status);
+    query.set("page", String(page));
+    query.set("size", String(size));
+    const qs = query.toString();
+    return apiRequest(`/finance/student/entries${qs ? `?${qs}` : ""}`);
+}
+
+function getTeacherFinanceSummary(month) {
+    const query = month ? `?month=${encodeURIComponent(month)}` : "";
+    return apiRequest(`/finance/teacher/summary${query}`);
+}
+
+function getTeacherFinanceEntries({ month, status, page = 0, size = 20 } = {}) {
+    const query = new URLSearchParams();
+    if (month) query.set("month", month);
+    if (status) query.set("status", status);
+    query.set("page", String(page));
+    query.set("size", String(size));
+    const qs = query.toString();
+    return apiRequest(`/finance/teacher/entries${qs ? `?${qs}` : ""}`);
+}
