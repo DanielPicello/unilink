@@ -1,3 +1,4 @@
+![License](https://img.shields.io/badge/License-Proprietary-red)
 <p align="center">
   <img src="frontend/website/img/marca/logo.png" alt="UniLink" width="96">
 </p>
@@ -475,6 +476,15 @@ Os cenários financeiros cobrem cadastro, login, permissões, perfis híbridos, 
 ## Roadmap
 
 A entrega atual prioriza a homologação do MVP educacional para a apresentação acadêmica. Após essa etapa, a evolução prevê mensagens privadas, notificações, gestão avançada de disponibilidade, marketplace de oportunidades, candidaturas, gerenciamento empresarial, compatibilidade entre candidatos e vagas, pagamentos reais e preparação para produção.
+
+## Licença e propriedade intelectual
+
+Copyright © 2026 UniLink. Todos os direitos reservados.
+
+Este projeto possui código proprietário e não é disponibilizado
+sob uma licença de código aberto.
+
+Para mais informações, consulte o arquivo [LICENSE](./LICENSE).
 
 ---
 
